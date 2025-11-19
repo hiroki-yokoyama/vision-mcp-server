@@ -1,0 +1,18 @@
+# Vision MCP Server configuration
+# 設定変更を反映するにはサーバを再起動してください。
+
+[server]
+port = 8745
+queue_maxsize = 4
+
+[model]
+repo_id = "mradermacher/OCR_VLM-Qwen2.5VL-3B-final-GGUF"
+model_file = "OCR_VLM-Qwen2.5VL-3B-final.Q4_K_M.gguf"
+mmproj_file = "OCR_VLM-Qwen2.5VL-3B-final.mmproj-Q8_0.gguf"
+chat_format = "qwen2.5-vl"
+download_dir = "artifacts"
+
+[generator]
+max_tokens = 256
+temperature = 0.1
+top_p = 0.95

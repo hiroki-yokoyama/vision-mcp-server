@@ -1,0 +1,31 @@
+[project]
+name = "vision-mcp-server"
+version = "0.1.0"
+description = "Vision-capable MCP server backed by llama.cpp"
+authors = [
+  { name = "Hiroki Yokoyama" }
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "mcp>=1.21",
+  "llama-cpp-python @ git+https://github.com/abetlen/llama-cpp-python@main",
+  "huggingface-hub>=0.25",
+  "pillow>=10.0",
+  "tomli>=2.0; python_version < '3.11'"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "types-Pillow",
+  "types-requests"
+]
+
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["vision_mcp*"]

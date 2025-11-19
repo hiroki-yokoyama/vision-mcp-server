@@ -1,0 +1,49 @@
+Metadata-Version: 2.4
+Name: vision-mcp-server
+Version: 0.1.0
+Summary: Vision-capable MCP server backed by llama.cpp
+Author: SmolVLM Team
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: mcp>=1.21
+Requires-Dist: llama-cpp-python@ git+https://github.com/abetlen/llama-cpp-python@main
+Requires-Dist: huggingface-hub>=0.25
+Requires-Dist: pillow>=10.0
+Requires-Dist: tomli>=2.0; python_version < "3.11"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: types-Pillow; extra == "dev"
+Requires-Dist: types-requests; extra == "dev"
+
+# Vision MCP Server
+
+Windows 常駐プロセスとして動作する Model Context Protocol (MCP) サーバです。`llama-cpp-python` を利用し、GGUF 形式のビジョン言語モデルを CPU で実行します。設定ファイルからモデル情報とリッスンポートを選択でき、リクエストはキュー経由で直列処理されます。
+
+## セットアップ
+
+1. Python 3.11 以上を用意し、仮想環境を作成します。
+2. 依存関係をインストールします。
+   ```powershell
+   pip install --prefer-binary -e .
+   ```
+3. 既存 `artifacts/` ディレクトリを本プロジェクト直下にコピーします。
+   ```powershell
+   robocopy ..\SmolVLM-llama-cpp\artifacts .\artifacts /E
+   ```
+4. `config/server.toml` を編集してモデルおよびポート番号を調整します。
+
+## 起動
+
+```powershell
+scripts\run_server.ps1
+```
+サーバ設定を変更した場合は、プロセスを再起動してください。
+
+## MCP エンドポイント
+
+- RPC: `run_inference`
+- リクエスト: プロンプト文字列、画像パス（任意）、クロップ情報（任意）、生成パラメータ。
+- レスポンス: テキストのみ。
+
+詳細な利用方法は `docs/asset-management.md` と `config/server.toml` のコメントを参照してください。

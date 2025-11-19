@@ -1,0 +1,15 @@
+README.md
+pyproject.toml
+tests/test_io_adapter.py
+tests/test_service_queue.py
+vision_mcp/__init__.py
+vision_mcp/artifacts.py
+vision_mcp/config.py
+vision_mcp/io_adapter.py
+vision_mcp/mcp_server.py
+vision_mcp/service.py
+vision_mcp_server.egg-info/PKG-INFO
+vision_mcp_server.egg-info/SOURCES.txt
+vision_mcp_server.egg-info/dependency_links.txt
+vision_mcp_server.egg-info/requires.txt
+vision_mcp_server.egg-info/top_level.txt
