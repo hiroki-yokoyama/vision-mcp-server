@@ -26,6 +26,7 @@ class InferenceParams:
     max_tokens: Optional[int] = None
     temperature: Optional[float] = None
     top_p: Optional[float] = None
+    max_image_size: Optional[int] = None
 
 
 class VisionService:
@@ -100,6 +101,7 @@ class VisionService:
             params.prompt,
             params.image_path,
             params.crop_box,
+            params.max_image_size,
         )
 
         messages = [

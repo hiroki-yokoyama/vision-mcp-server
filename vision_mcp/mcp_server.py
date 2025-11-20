@@ -6,9 +6,10 @@ import argparse
 import asyncio
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Annotated, Optional
 
 from mcp.server import FastMCP
+from pydantic import Field
 
 from .config import load_config
 from .io_adapter import CropBox, parse_crop
@@ -27,6 +28,7 @@ async def _run_tool(
     max_tokens: Optional[int],
     temperature: Optional[float],
     top_p: Optional[float],
+    max_image_size: Optional[int],
 ) -> str:
     crop_box: CropBox | None = parse_crop(crop) if crop else None
     path_obj = Path(image_path) if image_path else None
@@ -38,6 +40,7 @@ async def _run_tool(
         max_tokens=max_tokens,
         temperature=temperature,
         top_p=top_p,
+        max_image_size=max_image_size,
     )
     future = service.submit(params)
     loop = asyncio.get_running_loop()
@@ -73,16 +76,38 @@ def main(argv: list[str] | None = None) -> int:
     @server.tool(
         name="analyze_image",
         title="Analyze Vision Prompt",
-        description="Describe or answer questions about supplied visuals using the multimodal llama.cpp backend.",
+        description="Describe or answer questions about visuals; supports optional cropping and resized uploads before inference.",
     )
     async def analyze_image(
-        prompt: str,
-        image_path: Optional[str] = None,
-        crop: Optional[list[float]] = None,
-        system_prompt: Optional[str] = None,
-        max_tokens: Optional[int] = None,
-        temperature: Optional[float] = None,
-        top_p: Optional[float] = None,
+        prompt: Annotated[str, Field(description="User question or instruction for the image analysis.")],
+        image_path: Annotated[
+            Optional[str],
+            Field(description="Filesystem path to the image to analyze. Leave empty to run text-only prompts."),
+        ] = None,
+        crop: Annotated[
+            Optional[list[float]],
+            Field(description="Optional crop as [left, top, right, bottom] in normalized 0-1 coordinates."),
+        ] = None,
+        system_prompt: Annotated[
+            Optional[str],
+            Field(description="Override the default vision system prompt when needed."),
+        ] = None,
+        max_tokens: Annotated[
+            Optional[int],
+            Field(description="Maximum number of new tokens to generate. Uses config default when omitted."),
+        ] = None,
+        temperature: Annotated[
+            Optional[float],
+            Field(description="Sampling temperature for creativity control. Falls back to config default."),
+        ] = None,
+        top_p: Annotated[
+            Optional[float],
+            Field(description="Top-p nucleus sampling cutoff. Falls back to config default."),
+        ] = None,
+        max_image_size: Annotated[
+            Optional[int],
+            Field(description="Resize the cropped image so neither width nor height exceeds this many pixels."),
+        ] = None,
     ) -> str:
         return await _run_tool(
             service,
@@ -93,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
             max_tokens=max_tokens,
             temperature=temperature,
             top_p=top_p,
+            max_image_size=max_image_size,
         )
 
     try:

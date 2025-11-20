@@ -24,11 +24,12 @@ def build_user_content(
     prompt: str,
     image_path: Path | None,
     crop_box: CropBox | None,
+    max_image_size: int | None = None,
 ) -> List[dict[str, object]] | str:
     if image_path is None:
         return prompt
 
-    data_url = _image_to_data_url(image_path, crop_box)
+    data_url = _image_to_data_url(image_path, crop_box, max_image_size)
     content: List[dict[str, object]] = [{"type": "text", "text": prompt}]
     content.append({"type": "image_url", "image_url": {"url": data_url, "detail": "auto"}})
     return content
@@ -62,7 +63,11 @@ def flatten_multimodal_response(content: Iterable[dict[str, str]]) -> str:
     return "".join(parts)
 
 
-def _image_to_data_url(image_path: Path, crop_box: CropBox | None) -> str:
+def _image_to_data_url(
+    image_path: Path,
+    crop_box: CropBox | None,
+    max_image_size: int | None,
+) -> str:
     if not image_path.exists():
         raise FileNotFoundError(f"Image file not found: {image_path}")
 
@@ -70,7 +75,7 @@ def _image_to_data_url(image_path: Path, crop_box: CropBox | None) -> str:
         fmt = (img.format or "PNG").upper()
         mime_type = Image.MIME.get(fmt, mimetypes.types_map.get(f".{fmt.lower()}") or "image/png")
         working = _crop_image(img, crop_box)
-        output = working.copy()
+        output = _resize_image(working, max_image_size)
 
     buffer = io.BytesIO()
     output.save(buffer, format=fmt)
@@ -94,3 +99,20 @@ def _crop_image(img: Image.Image, crop_box: CropBox | None) -> Image.Image:
         raise ValueError("Crop area is empty; adjust the coordinates to span a region")
 
     return img.crop(box)
+
+
+def _resize_image(img: Image.Image, max_image_size: int | None) -> Image.Image:
+    if max_image_size is None or max_image_size <= 0:
+        return img.copy()
+
+    width, height = img.size
+    max_dim = max(width, height)
+    if max_dim <= max_image_size:
+        return img.copy()
+
+    scale = max_image_size / float(max_dim)
+    new_width = max(1, int(round(width * scale)))
+    new_height = max(1, int(round(height * scale)))
+
+    resample = getattr(Image, "Resampling", Image).LANCZOS  # Pillow 10 compatibility
+    return img.resize((new_width, new_height), resample=resample)
